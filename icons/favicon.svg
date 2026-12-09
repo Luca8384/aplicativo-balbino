@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#27272A"/>
+      <stop offset="100%" stop-color="#18181B"/>
+    </linearGradient>
+    <linearGradient id="woodTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="woodSide" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#92400E"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Isometric 3D Wood Plank -->
+  <polygon points="256,120 416,200 256,280 96,200" fill="url(#woodTop)"/>
+  <polygon points="96,200 256,280 256,348 96,268" fill="#B45309"/>
+  <polygon points="256,280 416,200 416,268 256,348" fill="url(#woodSide)"/>
+  <!-- Subtle grain lines -->
+  <line x1="150" y1="195" x2="290" y2="265" stroke="#FEF3C7" stroke-width="5" stroke-linecap="round" opacity="0.35"/>
+  <line x1="205" y1="168" x2="345" y2="238" stroke="#FEF3C7" stroke-width="5" stroke-linecap="round" opacity="0.28"/>
+  <!-- Lower accent bar / ruler -->
+  <rect x="156" y="384" width="200" height="16" rx="8" fill="#D97706" opacity="0.9"/>
+</svg>

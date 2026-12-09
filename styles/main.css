@@ -1,0 +1,652 @@
+:root {
+  --bg-walnut-deep: #120B07;
+  --bg-glass-dark: rgba(18, 11, 7, 0.58);
+  --bg-glass-sub: rgba(18, 11, 7, 0.46);
+  --gold-champagne: #E8C688;
+  --gold-warm: #D9A050;
+  --beige-label: #D6C6B6;
+  --ivory-value: #F5ECE1;
+  --border-gold: rgba(217, 160, 80, 0.34);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+*,
+*::before,
+*::after {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  min-height: 100%;
+  overflow-y: auto;
+  overflow-x: clip;
+  background-color: var(--bg-walnut-deep);
+}
+
+body {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  min-height: 100dvh;
+  overflow-y: visible;
+  overflow-x: clip;
+  background-color: var(--bg-walnut-deep);
+  color: var(--ivory-value);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  margin: 0;
+  padding: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Fundo fixo de madeira rústica natural em todas as telas internas (preservando a Tela Inicial intacta) */
+body.internal-screen-active {
+  background-color: #160E09;
+  background-image:
+    linear-gradient(180deg, rgba(10, 6, 3, 0.16) 0%, rgba(10, 6, 3, 0.08) 45%, rgba(10, 6, 3, 0.24) 100%),
+    url('../assets/fundo-madeira.jpg');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.internal-wood-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #160E09;
+  background-image:
+    linear-gradient(180deg, rgba(10, 6, 3, 0.16) 0%, rgba(10, 6, 3, 0.08) 45%, rgba(10, 6, 3, 0.24) 100%),
+    url('../assets/fundo-madeira.jpg');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+/* Tipografia Editorial de Marcenaria */
+.font-editorial {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: #E8C688;
+  letter-spacing: 0.018em;
+}
+
+/* Números limpos e alinhados em Plus Jakarta Sans (zero fonte monoespaçada) */
+.tabular-nums,
+.font-mono {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sombra de leitura nítida para textos soltos diretamente sobre os veios da madeira */
+.wood-text-shadow {
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.78);
+}
+
+/* Containers das telas internas livres para rolagem vertical fluida com mouse e toque */
+#app-shell,
+#internal-main,
+#view-orcamento,
+#view-madeiras,
+#view-historico,
+#view-galeria {
+  height: auto;
+  overflow-y: visible;
+  overflow-x: clip;
+}
+
+input,
+textarea,
+select {
+  user-select: text;
+  -webkit-user-select: text;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-size: 16px !important;
+  /* Evita auto-zoom no iOS/Android */
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+textarea,
+select,
+form,
+.lux-card,
+.lux-subcard {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Superfícies em Vidro Fumê Translúcido (deixando os veios da madeira visíveis) */
+.lux-card {
+  background: rgba(18, 11, 7, 0.58);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(217, 160, 80, 0.34);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 236, 196, 0.08);
+}
+
+.lux-subcard {
+  background: rgba(18, 11, 7, 0.46);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(217, 160, 80, 0.28);
+}
+
+.lux-input {
+  background: rgba(18, 11, 7, 0.58);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(217, 160, 80, 0.34);
+  color: #F5ECE1;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.lux-input::placeholder {
+  color: rgba(214, 198, 182, 0.56);
+}
+
+.lux-input:focus {
+  outline: none;
+  background: rgba(22, 14, 9, 0.72);
+  border-color: #E8C688;
+  box-shadow: 0 0 0 2px rgba(232, 198, 136, 0.22);
+}
+
+/* Botões secundários em vidro fumê translúcido */
+.lux-glass-btn {
+  background: rgba(18, 11, 7, 0.58);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(217, 160, 80, 0.34);
+  color: #F5ECE1;
+  transition: transform 110ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.lux-glass-btn:hover {
+  background: rgba(28, 18, 12, 0.72);
+  border-color: rgba(232, 198, 136, 0.52);
+}
+
+/* Botão primário em gradiente dourado metálico escovado */
+.lux-gold-btn {
+  background: linear-gradient(180deg, #E5C17B 0%, #C69348 100%);
+  color: #1A1008;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  border: 1px solid rgba(248, 224, 174, 0.52);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 250, 232, 0.62);
+}
+
+.lux-gold-btn:hover {
+  filter: brightness(1.04);
+}
+
+/* Grade 2x6 de 12 amostras quadradas reais de madeira sem rótulos */
+.wood-swatches-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px 8px;
+  width: 100%;
+  padding: 4px 2px;
+}
+
+.wood-swatch-btn {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 236, 200, 0.16);
+  background: rgba(18, 11, 7, 0.45);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.52);
+  cursor: pointer;
+  overflow: visible;
+  transition: transform 120ms ease, box-shadow 150ms ease, opacity 150ms ease;
+}
+
+.wood-swatch-btn>img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 5px;
+}
+
+.wood-swatch-btn.is-selected {
+  z-index: 2;
+}
+
+.wood-swatch-btn.is-selected::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 10px;
+  border: 1.75px solid #E8C688;
+  box-shadow: 0 0 14px rgba(232, 198, 136, 0.34);
+  pointer-events: none;
+}
+
+.wood-swatch-check {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  z-index: 3;
+  width: 19px;
+  height: 19px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ECCD8E 0%, #CFA054 100%);
+  color: #1A1008;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* Esconde barras de rolagem em carrosséis horizontais */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.wood-carousel {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  display: flex;
+  gap: 12px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wood-card {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
+/* Espaço inferior amplo para que o rodapé de Total Estimado + barra inferior nunca cubram os últimos campos */
+.pb-safe-nav {
+  padding-bottom: calc(9.75rem + var(--safe-bottom));
+}
+
+.bottom-nav-safe {
+  padding-bottom: calc(0.5rem + var(--safe-bottom));
+}
+
+.pt-safe-top {
+  padding-top: calc(0.75rem + var(--safe-top));
+}
+
+/* Palco 3D com halo central quente de estúdio sobre vidro fumê translúcido */
+.stage-3d-bg {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(228, 158, 68, 0.24) 0%, rgba(138, 74, 22, 0.11) 46%, rgba(16, 10, 6, 0.62) 84%),
+    rgba(16, 10, 6, 0.46);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border-bottom: 1px solid rgba(217, 160, 80, 0.34);
+}
+
+#three-stage-container,
+#three-stage-container>canvas {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  overflow: hidden;
+  display: block;
+  touch-action: pan-y !important;
+}
+
+/* Filete dourado metálico sutil abaixo do cabeçalho */
+.wood-accent-bar {
+  background: linear-gradient(90deg,
+      rgba(217, 160, 80, 0.08) 0%,
+      rgba(230, 194, 128, 0.65) 50%,
+      rgba(217, 160, 80, 0.08) 100%);
+}
+
+/* Bottom sheets responsivos (sheet inferior no celular, modal centralizado elegante em telas maiores) */
+.sheet-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sheet-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bottom-sheet {
+  transform: translateY(105%);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  padding-bottom: calc(1.25rem + var(--safe-bottom));
+  background: rgba(18, 11, 7, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(217, 160, 80, 0.36);
+  color: #F5ECE1;
+}
+
+.sheet-backdrop.open .bottom-sheet {
+  transform: translateY(0);
+}
+
+@media (min-width: 640px) {
+  .bottom-sheet {
+    border: 1px solid rgba(230, 194, 128, 0.32);
+    border-radius: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+}
+
+/* Feedback tátil para controles de polegar */
+.tap-scale {
+  transition: transform 110ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+}
+
+.tap-scale:active {
+  transform: scale(0.96);
+}
+
+/* Slider de espessura estilizado em ouro e ébano */
+input[type="range"].wood-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 7px;
+  border-radius: 9999px;
+  background: rgba(217, 160, 80, 0.2);
+  outline: none;
+}
+
+input[type="range"].wood-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #F3D599 0%, #C88933 100%);
+  border: 2.5px solid #180E08;
+  box-shadow: 0 2px 10px rgba(217, 160, 80, 0.45);
+  cursor: pointer;
+}
+
+input[type="range"].wood-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #F3D599 0%, #C88933 100%);
+  border: 2.5px solid #180E08;
+  box-shadow: 0 2px 10px rgba(217, 160, 80, 0.45);
+  cursor: pointer;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* ==================== COMPONENTE REUTILIZÁVEL: BLOCO DE MADEIRA 3D TALHADO ==================== */
+
+.wood-icon-tile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 26%;
+  background-color: #C7844E;
+  background-image:
+    linear-gradient(180deg, rgba(255, 236, 206, 0.22) 0%, rgba(255, 255, 255, 0) 36%, rgba(56, 22, 5, 0.16) 100%),
+    url('../assets/wood-tile-tex.jpg');
+  background-size: cover;
+  background-position: center;
+  box-shadow:
+    0 3px 0 #3C1807,
+    0 4px 8px rgba(0, 0, 0, 0.55),
+    inset 0 1.4px 0.8px rgba(255, 242, 216, 0.8),
+    inset 0 -1px 1px rgba(255, 214, 168, 0.36),
+    inset 0 0 0 0.6px rgba(84, 35, 10, 0.35);
+  transition:
+    transform 110ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms ease,
+    filter 150ms ease,
+    opacity 150ms ease;
+}
+
+/* Variações de tamanho */
+.wood-icon-tile--nav {
+  width: 35px;
+  height: 35px;
+  box-shadow:
+    0 3.5px 0 #3C1807,
+    0 5px 10px rgba(0, 0, 0, 0.58),
+    inset 0 1.6px 1px rgba(255, 242, 216, 0.84),
+    inset 0 -1.2px 1px rgba(255, 214, 168, 0.38),
+    inset 0 0 0 0.7px rgba(84, 35, 10, 0.36);
+}
+
+.wood-icon-tile--sec {
+  width: 25px;
+  height: 25px;
+  box-shadow:
+    0 2.4px 0 #3C1807,
+    0 3px 6px rgba(0, 0, 0, 0.5),
+    inset 0 1.2px 0.7px rgba(255, 242, 216, 0.78),
+    inset 0 -0.8px 0.8px rgba(255, 214, 168, 0.34);
+}
+
+.wood-icon-tile--sm {
+  width: 23px;
+  height: 23px;
+  box-shadow:
+    0 2.2px 0 #3C1807,
+    0 3px 5px rgba(0, 0, 0, 0.48),
+    inset 0 1.2px 0.7px rgba(255, 242, 216, 0.78),
+    inset 0 -0.8px 0.8px rgba(255, 214, 168, 0.34);
+}
+
+.wood-carved-svg {
+  width: 68%;
+  height: 68%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Sensação tátil física ao pressionar: o bloco de madeira afunda suavemente */
+.wood-icon-tile:active,
+button:active .wood-icon-tile,
+.nav-tab-btn:active .wood-icon-tile {
+  transform: translateY(2px) !important;
+  box-shadow:
+    0 1.2px 0 #3C1807,
+    0 2px 4px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0.7px rgba(255, 240, 212, 0.65) !important;
+}
+
+/* Estado da Barra de Navegação Inferior: destaque dourado no bloco ativo sem borda grossa na aba */
+.nav-tab-btn .wood-icon-tile--nav {
+  opacity: 0.84;
+}
+
+.nav-tab-btn .nav-tab-label {
+  color: #D6C6B6;
+  font-weight: 500;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+  transition: color 150ms ease, text-shadow 150ms ease;
+}
+
+.nav-tab-btn.is-active .wood-icon-tile--nav {
+  opacity: 1;
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 3.5px 0 #3C1807,
+    0 0 15px rgba(235, 178, 82, 0.66),
+    0 0 5px rgba(255, 224, 150, 0.52),
+    inset 0 1.6px 1px rgba(255, 246, 224, 0.94),
+    inset 0 0 0 1px rgba(255, 224, 150, 0.44);
+}
+
+.nav-tab-btn.is-active .nav-tab-label {
+  color: #E8C688;
+  font-weight: 700;
+  text-shadow: 0 1px 8px rgba(232, 198, 136, 0.42);
+}
+
+/* ==================== DITADO POR VOZ (PULSO DOURADO / ÂMBAR & FLASH DE PREENCHIMENTO) ==================== */
+
+@keyframes voice-amber-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 0 rgba(232, 198, 136, 0.52),
+      0 0 14px rgba(217, 160, 80, 0.36);
+    border-color: rgba(232, 198, 136, 0.92);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px rgba(232, 198, 136, 0),
+      0 0 22px rgba(232, 198, 136, 0.68);
+    border-color: #FFF0C8;
+  }
+}
+
+@keyframes voice-dot-ping {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.75;
+    box-shadow: 0 0 6px rgba(232, 198, 136, 0.6);
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+    box-shadow: 0 0 12px rgba(232, 198, 136, 0.95);
+  }
+}
+
+@keyframes voice-field-flash {
+  0% {
+    border-color: #F3D599;
+    background-color: rgba(217, 160, 80, 0.28);
+    box-shadow: 0 0 0 3px rgba(232, 198, 136, 0.34), 0 0 18px rgba(217, 160, 80, 0.4);
+  }
+  100% {
+    border-color: rgba(217, 160, 80, 0.34);
+    background-color: rgba(18, 11, 7, 0.58);
+    box-shadow: none;
+  }
+}
+
+.voice-btn-listening {
+  background: rgba(180, 112, 32, 0.34) !important;
+  color: #FFF3D6 !important;
+  border: 1px solid #E8C688 !important;
+  animation: voice-amber-pulse 1.35s ease-in-out infinite;
+}
+
+.voice-listening-dot {
+  animation: voice-dot-ping 1.05s ease-in-out infinite;
+}
+
+.voice-filled-flash {
+  animation: voice-field-flash 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==================== TELA INICIAL EM TELA CHEIA REAL (1376x2981 — SEM FAIXAS PRETAS E SEM DISTORÇÃO) ==================== */
+
+.home-menu-screen {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #140b06;
+}
+
+.home-menu-screen.hidden {
+  display: none !important;
+}
+
+/* Ocupa 100% da tela do smartphone sem distorcer; em telas largas/desktop, mantém a proporção real 1376/2981 */
+.home-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+@media (min-width: 520px) {
+  .home-stage {
+    max-width: calc(100dvh * (1376 / 2981));
+  }
+}
+
+.home-stage>img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.menu-hotspot-btn {
+  position: absolute;
+  display: block;
+  padding: 0;
+  margin: 0;
+  background-color: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-hotspot-btn:focus-visible {
+  background-color: rgba(217, 160, 80, 0.16);
+  border-color: rgba(245, 198, 126, 0.48);
+  box-shadow:
+    0 0 18px rgba(217, 160, 80, 0.25),
+    inset 0 0 14px rgba(217, 160, 80, 0.14);
+}
+
+.menu-hotspot-btn:active,
+.menu-hotspot-btn.is-pressed {
+  background-color: rgba(217, 160, 80, 0.16);
+  border-color: rgba(245, 198, 126, 0.38);
+  box-shadow:
+    0 0 20px rgba(217, 160, 80, 0.28),
+    inset 0 0 16px rgba(217, 160, 80, 0.16);
+  transform: scale(0.99);
+}

@@ -235,9 +235,9 @@ export class WoodPlankViewer3D {
     try {
       const [THREE, orbitMod, roundedMod, envMod] = await Promise.all([
         import('three'),
-        import('three/addons/controls/OrbitControls.js'),
-        import('three/addons/geometries/RoundedBoxGeometry.js'),
-        import('three/addons/environments/RoomEnvironment.js')
+        import('three/addons/OrbitControls.js'),
+        import('three/addons/RoundedBoxGeometry.js'),
+        import('three/addons/RoomEnvironment.js')
       ]);
 
       this.THREE = THREE;

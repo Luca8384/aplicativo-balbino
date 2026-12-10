@@ -1,11 +1,16 @@
-const CACHE_VERSION = 'balbino-pwa-v2.2.0';
-const CACHE_NAME = CACHE_VERSION;
-const APP_SHELL_ASSETS = [
+/**
+ * Service Worker Offline-First Completo — Marcenaria do Balbino
+ * Compatível com GitHub Pages (caminhos relativos ./) e operação 100% sem internet.
+ */
+
+const CACHE_NAME = 'balbino-offline-v10';
+
+const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json',
-  './styles/main.css?v=2.2.0',
-  './app.js?v=2.2.0',
+  './app.js',
+  './styles/main.css',
   './js/calculations.js',
   './js/textures.js',
   './js/storage.js',
@@ -13,9 +18,21 @@ const APP_SHELL_ASSETS = [
   './js/pdfGenerator.js',
   './js/ui.js',
   './js/voiceParser.js',
-  './assets/menu-home.jpg?v=2',
-  './assets/wood-tile-tex.jpg',
+  './vendor/tailwindcss.js',
+  './vendor/lucide.min.js',
+  './vendor/jspdf.umd.min.js',
+  './vendor/jspdf.plugin.autotable.min.js',
+  './vendor/three/three.module.js',
+  './vendor/three/OrbitControls.js',
+  './vendor/three/RoundedBoxGeometry.js',
+  './vendor/three/RoomEnvironment.js',
+  './icons/favicon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './assets/menu-home.jpg',
   './assets/fundo-madeira.jpg',
+  './assets/wood-tile-tex.jpg',
   './assets/woods/wood-01.jpg',
   './assets/woods/wood-02.jpg',
   './assets/woods/wood-03.jpg',
@@ -27,52 +44,24 @@ const APP_SHELL_ASSETS = [
   './assets/woods/wood-09.jpg',
   './assets/woods/wood-10.jpg',
   './assets/woods/wood-11.jpg',
-  './assets/woods/wood-12.jpg',
-  './icons/favicon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png'
-];
-
-const EXTERNAL_CDN_ASSETS = [
-  'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
-  'https://cdn.tailwindcss.com',
-  'https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js',
-  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
-  'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js',
-  'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js',
-  'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js',
-  'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js',
-  'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js'
+  './assets/woods/wood-12.jpg'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
-      const cache = await caches.open(CACHE_VERSION);
-      await cache.addAll(APP_SHELL_ASSETS);
-
-      // Best-effort pre-cache of CDN dependencies for full offline capability
-      await Promise.allSettled(
-        EXTERNAL_CDN_ASSETS.map(async (url) => {
-          try {
-            const req = new Request(url, { mode: 'cors' });
-            const res = await fetch(req);
-            if (res.ok) {
-              await cache.put(url, res);
-            }
-          } catch (_) {
-            // Fallback to no-cors opaque caching if CORS isn't exposed on a CDN redirect
-            try {
-              const opaqueRes = await fetch(new Request(url, { mode: 'no-cors' }));
-              await cache.put(url, opaqueRes);
-            } catch (__e) {
-              // Ignored during offline install; will cache on first online load
-            }
+      const cache = await caches.open(CACHE_NAME);
+      // Busca versões limpas durante a instalação de uma nova versão do cache
+      await Promise.all(
+        PRECACHE_URLS.map(async (url) => {
+          const req = new Request(url, { cache: 'reload' });
+          const res = await fetch(req);
+          if (!res.ok) {
+            throw new Error(`Falha no precache (${res.status}): ${url}`);
           }
+          await cache.put(url, res);
         })
       );
-
       await self.skipWaiting();
     })()
   );
@@ -84,7 +73,7 @@ self.addEventListener('activate', (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((key) => key !== CACHE_VERSION)
+          .filter((key) => key !== CACHE_NAME)
           .map((oldKey) => caches.delete(oldKey))
       );
       await self.clients.claim();
@@ -99,71 +88,93 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (!url.protocol.startsWith('http')) return;
 
-  // HTML Navigation fallback for SPA / Google Play TWA offline launch
+  // 1. Cache-First com gravação dinâmica para Google Fonts (Playfair Display & Plus Jakarta Sans + .woff2)
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cachedFont = await cache.match(request);
+        if (cachedFont) return cachedFont;
+
+        try {
+          const networkResponse = await fetch(request);
+          if (networkResponse && (networkResponse.ok || networkResponse.type === 'opaque')) {
+            await cache.put(request, networkResponse.clone());
+          }
+          return networkResponse;
+        } catch (_) {
+          // Offline sem fonte em cache ainda: responde vazio limpo para usar fallback tipográfico sem erro no console
+          if (url.hostname === 'fonts.googleapis.com') {
+            return new Response('', {
+              status: 200,
+              headers: { 'Content-Type': 'text/css; charset=utf-8' }
+            });
+          }
+          return new Response('', { status: 504 });
+        }
+      })()
+    );
+    return;
+  }
+
+  // 2. Navegação SPA / PWA (GitHub Pages e atalhos ?tab=...): Cache-First com fallback para ./index.html
   if (request.mode === 'navigate') {
     event.respondWith(
       (async () => {
-        try {
-          const networkResponse = await fetch(request);
-          const cache = await caches.open(CACHE_VERSION);
-          cache.put('./index.html', networkResponse.clone());
-          return networkResponse;
-        } catch (_) {
-          const cached = await caches.match('./index.html') || await caches.match('./');
-          return cached;
-        }
-      })()
-    );
-    return;
-  }
+        const cache = await caches.open(CACHE_NAME);
+        const cachedIndex =
+          (await cache.match('./index.html')) ||
+          (await cache.match('./index.html', { ignoreSearch: true })) ||
+          (await cache.match('./'));
 
-  // Para arquivos locais do próprio app, prioriza rede com fallback imediato ao cache (evita versão defasada e mantém 100% offline)
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      (async () => {
-        const cache = await caches.open(CACHE_VERSION);
+        if (cachedIndex) {
+          return cachedIndex;
+        }
+
         try {
-          const fresh = await fetch(request, { cache: 'no-store' });
-          if (fresh && fresh.status === 200) {
-            cache.put(request, fresh.clone());
+          const fresh = await fetch(request);
+          if (fresh && fresh.ok) {
+            await cache.put('./index.html', fresh.clone());
           }
           return fresh;
         } catch (_) {
-          const cached = await cache.match(request, { ignoreSearch: true });
-          if (cached) return cached;
-          return new Response('Offline — recurso local indisponível.', { status: 503 });
+          return (
+            (await caches.match('./index.html', { ignoreSearch: true })) ||
+            new Response('Aplicativo offline.', {
+              status: 503,
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+            })
+          );
         }
       })()
     );
     return;
   }
 
-  // Cache-first com atualização em segundo plano para bibliotecas CDN externas
-  event.respondWith(
-    (async () => {
-      const cache = await caches.open(CACHE_VERSION);
-      const cachedResponse = await cache.match(request, { ignoreSearch: url.origin === self.location.origin });
+  // 3. Arquivos locais do aplicativo: Estratégia Cache-First estrita (ignora ?v= para servir sempre do PRECACHE)
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const exactMatch = await cache.match(request);
+        if (exactMatch) return exactMatch;
 
-      const fetchPromise = fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
-            cache.put(request, networkResponse.clone());
+        const cleanMatch = await cache.match(request, { ignoreSearch: true });
+        if (cleanMatch) return cleanMatch;
+
+        try {
+          const networkResponse = await fetch(request);
+          if (networkResponse && networkResponse.status === 200) {
+            await cache.put(request, networkResponse.clone());
           }
           return networkResponse;
-        })
-        .catch(() => null);
-
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-
-      const freshResponse = await fetchPromise;
-      if (freshResponse) return freshResponse;
-
-      return new Response('Offline — recurso indisponível no momento.', {
-        status: 503,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      });
-    })()
-  );
+        } catch (_) {
+          return new Response('Recurso offline não encontrado no cache.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
+        }
+      })()
+    );
+  }
 });

@@ -446,7 +446,7 @@ export function resolveWoodPreviewUrl(wood) {
  * @param {number} quality
  * @returns {Promise<string>} DataURL JPEG otimizada
  */
-export function compressCameraPhoto(file, maxDimension = 640, quality = 0.82) {
+export function compressCameraPhoto(file, maxDimension = 800, quality = 0.75) {
   return new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith('image/')) {
       reject(new Error('Selecione um arquivo de imagem válido.'));

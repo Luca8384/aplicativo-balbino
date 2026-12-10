@@ -687,7 +687,15 @@ class BalbinoApp {
       }
 
       this.voiceSession.processed = true;
-      if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+      if (
+        errCode === 'network' ||
+        (!navigator.onLine && errCode !== 'not-allowed' && errCode !== 'audio-capture')
+      ) {
+        showToast(
+          'Ditado indisponível sem internet. Digite as medidas ou baixe o idioma Português offline no aparelho.',
+          'info'
+        );
+      } else if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
         showToast(
           'Permissão do microfone negada. Libere o acesso ao microfone no navegador.',
           'error'
@@ -696,8 +704,6 @@ class BalbinoApp {
         showToast('Nenhuma fala detectada. Fale próximo ao microfone.', 'info');
       } else if (errCode === 'audio-capture') {
         showToast('Microfone não encontrado ou em uso por outro app.', 'error');
-      } else if (errCode === 'network') {
-        showToast('Sem conexão para processar o reconhecimento de voz.', 'error');
       } else {
         showToast('Não foi possível concluir o ditado por voz. Tente novamente.', 'info');
       }
@@ -719,7 +725,14 @@ class BalbinoApp {
       recognition.start();
     } catch (_) {
       this._resetVoiceSession(recognition);
-      showToast('Microfone ocupado no momento. Toque novamente para ditar.', 'info');
+      if (!navigator.onLine) {
+        showToast(
+          'Ditado indisponível sem internet. Digite as medidas ou baixe o idioma Português offline no aparelho.',
+          'info'
+        );
+      } else {
+        showToast('Microfone ocupado no momento. Toque novamente para ditar.', 'info');
+      }
     }
   }
 
@@ -1226,7 +1239,7 @@ class BalbinoApp {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const compressedUrl = await compressCameraPhoto(file, 640, 0.82);
+        const compressedUrl = await compressCameraPhoto(file, 800, 0.75);
         this.woodFormState.customImage = compressedUrl;
         this._refreshWoodModalPreview();
         showToast('Foto da madeira carregada com sucesso!');
@@ -1523,8 +1536,8 @@ class BalbinoApp {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        // 1080px preserva nitidez excelente para exibição em tela cheia aos clientes
-        const dataUrl = await compressCameraPhoto(file, 1080, 0.82);
+        // Compressão segura via canvas (máximo ~800px, JPEG 0.75) para preservar o armazenamento offline
+        const dataUrl = await compressCameraPhoto(file, 800, 0.75);
         this.galleryFormImage = dataUrl;
         this._refreshGalleryFormPreview();
         showToast('Foto carregada! Adicione um título opcional e salve.');

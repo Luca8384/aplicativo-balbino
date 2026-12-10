@@ -19,25 +19,28 @@
   <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 
-  <!-- Import Map para Three.js e Addons (OrbitControls, RoundedBoxGeometry, RoomEnvironment) -->
+  <!-- Import Map 100% Local para Three.js e Addons (Funciona Offline no GitHub Pages) -->
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/",
+        "three/addons/controls/OrbitControls.js": "./vendor/three/OrbitControls.js",
+        "three/addons/geometries/RoundedBoxGeometry.js": "./vendor/three/RoundedBoxGeometry.js",
+        "three/addons/environments/RoomEnvironment.js": "./vendor/three/RoomEnvironment.js"
       }
     }
   </script>
 
-  <!-- Tipografia Editorial de Marcenaria: Playfair Display & Plus Jakarta Sans -->
+  <!-- Tipografia Editorial de Marcenaria: Playfair Display & Plus Jakarta Sans (Cacheada dinamicamente pelo SW) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS Local (100% Offline) -->
+  <script src="./vendor/tailwindcss.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -74,12 +77,12 @@
   </script>
 
   <!-- Estilos customizados Vidro Fumê & Madeira Rústica -->
-  <link rel="stylesheet" href="./styles/main.css?v=2.2.0" />
+  <link rel="stylesheet" href="./styles/main.css?v=10" />
 
-  <!-- Lucide Icons + jsPDF + AutoTable -->
-  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+  <!-- Bibliotecas Locais 100% Offline: Lucide Icons + jsPDF + AutoTable -->
+  <script src="./vendor/lucide.min.js"></script>
+  <script src="./vendor/jspdf.umd.min.js"></script>
+  <script src="./vendor/jspdf.plugin.autotable.min.js"></script>
 </head>
 
 <body class="bg-[#120B07] text-[#F5ECE1] font-sans antialiased selection:bg-[#D9A050] selection:text-[#1A1008]">
@@ -1121,7 +1124,7 @@
     }
   </script>
   <!-- Entrada Modular da Aplicação -->
-  <script type="module" src="./app.js?v=2.2.0"></script>
+  <script type="module" src="./app.js?v=10"></script>
 </body>
 
 </html>

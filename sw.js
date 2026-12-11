@@ -3,7 +3,7 @@
  * Compatível com GitHub Pages (caminhos relativos ./) e operação 100% sem internet.
  */
 
-const CACHE_NAME = 'balbino-offline-v11';
+const CACHE_NAME = 'balbino-offline-v12';
 
 const PRECACHE_URLS = [
   './',

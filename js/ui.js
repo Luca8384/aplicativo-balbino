@@ -231,6 +231,10 @@ export function renderQuoteItemsAndTotals(draft, woods) {
   }
   if (stickyTotal) stickyTotal.textContent = formatBRL(summary.grandTotal);
 
+  // Card de Total Estimado + Fechar & PDF: só aparece no fim do formulário quando houver peças
+  const checkoutCard = document.getElementById('checkout-summary-card');
+  if (checkoutCard) checkoutCard.classList.toggle('hidden', draft.items.length === 0);
+
   if (navItemsBadge) {
     if (draft.items.length > 0) {
       navItemsBadge.textContent = String(draft.items.length);

@@ -77,7 +77,7 @@
   </script>
 
   <!-- Estilos customizados Vidro Fumê & Madeira Rústica -->
-  <link rel="stylesheet" href="./styles/main.css?v=10" />
+  <link rel="stylesheet" href="./styles/main.css?v=11" />
 
   <!-- Bibliotecas Locais 100% Offline: Lucide Icons + jsPDF + AutoTable -->
   <script src="./vendor/lucide.min.js"></script>
@@ -643,6 +643,28 @@
               </div>
             </div>
 
+            <!-- RESUMO FINAL: TOTAL ESTIMADO + FECHAR & PDF (NO FLUXO NORMAL, VISÍVEL APENAS COM PEÇAS ADICIONADAS) -->
+            <div id="checkout-summary-card" class="hidden px-4 lg:px-0 w-full min-w-0">
+              <div
+                class="lux-card rounded-2xl p-4 border-[#E8C688]/45 flex items-center justify-between gap-3 w-full min-w-0">
+                <div class="min-w-0 pl-1">
+                  <span class="block text-[10px] uppercase tracking-wider text-[#D6C6B6] font-semibold">
+                    Total Estimado
+                  </span>
+                  <strong id="sticky-grand-total"
+                    class="tabular-nums text-lg sm:text-xl font-bold text-[#F5ECE1] leading-tight block truncate">
+                    R$ 0,00
+                  </strong>
+                </div>
+
+                <button id="btn-open-checkout" type="button"
+                  class="tap-scale lux-gold-btn h-12 px-4 sm:px-6 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 shrink-0 whitespace-nowrap">
+                  <span>Fechar &amp; PDF</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
           </div>
         </div>
       </section>
@@ -815,29 +837,6 @@
         </div>
       </section>
     </main>
-
-    <!-- ==================== RODAPÉ FIXO RESPONSIVO: TOTAL ESTIMADO & FECHAR PDF ==================== -->
-    <div id="sticky-checkout-bar"
-      class="hidden fixed bottom-[68px] left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-2xl lg:max-w-5xl px-3 sm:px-6 pb-2 z-20 pointer-events-none">
-      <div
-        class="pointer-events-auto bg-[#120B07]/72 backdrop-blur-lg rounded-2xl p-3 sm:px-5 shadow-[0_-8px_30px_rgba(0,0,0,0.58)] border border-[#D9A050]/40 flex items-center justify-between gap-3">
-        <div class="min-w-0 pl-1">
-          <span class="block text-[10px] uppercase tracking-wider text-[#D6C6B6] font-semibold">
-            Total Estimado
-          </span>
-          <strong id="sticky-grand-total"
-            class="tabular-nums text-lg sm:text-xl font-bold text-[#F5ECE1] leading-tight block truncate">
-            R$ 0,00
-          </strong>
-        </div>
-
-        <button id="btn-open-checkout" type="button"
-          class="tap-scale lux-gold-btn h-12 px-4 sm:px-6 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 shrink-0 whitespace-nowrap">
-          <span>Fechar &amp; PDF</span>
-          <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </button>
-      </div>
-    </div>
 
     <!-- ==================== NAVEGAÇÃO INFERIOR EM VIDRO FUMÊ COM BLOCOS DE MADEIRA 3D TALHADOS ==================== -->
     <nav id="internal-bottom-nav" aria-label="Navegação principal"
@@ -1124,7 +1123,7 @@
     }
   </script>
   <!-- Entrada Modular da Aplicação -->
-  <script type="module" src="./app.js?v=10"></script>
+  <script type="module" src="./app.js?v=11"></script>
 </body>
 
 </html>

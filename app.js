@@ -95,6 +95,7 @@ class BalbinoApp {
   }
 
   init() {
+    this._bindZoomGuards();
     this._bindNavigation();
     this._bindQuoteBuilderEvents();
     this._bindVoiceDictationEvents();
@@ -117,6 +118,24 @@ class BalbinoApp {
     }
 
     this.syncAllViews();
+  }
+
+  /**
+   * Bloqueio defensivo de zoom por pinça (2+ dedos) e gestos de zoom do Safari/WebView.
+   * Toques com 1 dedo não são afetados: rolagem vertical e giro 360° da madeira 3D continuam normais.
+   */
+  _bindZoomGuards() {
+    document.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+      },
+      { passive: false }
+    );
+
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
+      document.addEventListener(evtName, (e) => e.preventDefault(), { passive: false });
+    });
   }
 
   _initViewer3D() {
@@ -331,10 +350,6 @@ class BalbinoApp {
       screenTitleEl.textContent = titles[tabName] || 'Novo Orçamento';
     }
 
-    const stickyBar = document.getElementById('sticky-checkout-bar');
-    if (stickyBar) {
-      stickyBar.classList.toggle('hidden', tabName !== 'orcamento');
-    }
 
     // Encerra automaticamente qualquer sessão ativa de microfone ao sair da tela de orçamento
     if (tabName !== 'orcamento') {
@@ -1111,14 +1126,18 @@ class BalbinoApp {
       if (!savedQuote) return;
 
       try {
+        // Chamada direta no mesmo clique (sem setTimeout) para o Android aceitar o gesto de compartilhamento
         const res = await shareQuotePdfOnWhatsApp(savedQuote);
-        toggleSheet('sheet-checkout', false);
         if (res.cancelled) {
-          showToast('Orçamento salvo no histórico.', 'info');
+          showToast('Envio cancelado. Orçamento salvo no histórico.', 'info');
+        } else if (res.failed) {
+          showToast('Não foi possível abrir o compartilhamento. Use "Baixar PDF" e anexe no WhatsApp.', 'error');
         } else if (res.method === 'web-share') {
-          showToast('PDF pronto para envio no WhatsApp!');
+          toggleSheet('sheet-checkout', false);
+          showToast('PDF enviado para o compartilhamento!');
         } else {
-          showToast('PDF baixado e conversa do WhatsApp aberta!');
+          toggleSheet('sheet-checkout', false);
+          showToast('PDF salvo no aparelho. Anexe-o manualmente na conversa do WhatsApp que foi aberta.', 'info');
         }
       } catch (err) {
         console.error(err);

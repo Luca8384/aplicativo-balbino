@@ -521,12 +521,15 @@ button:active .wood-icon-tile,
 /* ==================== DITADO POR VOZ (PULSO DOURADO / ÂMBAR & FLASH DE PREENCHIMENTO) ==================== */
 
 @keyframes voice-amber-pulse {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow:
       0 0 0 0 rgba(232, 198, 136, 0.52),
       0 0 14px rgba(217, 160, 80, 0.36);
     border-color: rgba(232, 198, 136, 0.92);
   }
+
   50% {
     box-shadow:
       0 0 0 6px rgba(232, 198, 136, 0),
@@ -536,11 +539,14 @@ button:active .wood-icon-tile,
 }
 
 @keyframes voice-dot-ping {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(0.95);
     opacity: 0.75;
     box-shadow: 0 0 6px rgba(232, 198, 136, 0.6);
   }
+
   50% {
     transform: scale(1.25);
     opacity: 1;
@@ -554,6 +560,7 @@ button:active .wood-icon-tile,
     background-color: rgba(217, 160, 80, 0.28);
     box-shadow: 0 0 0 3px rgba(232, 198, 136, 0.34), 0 0 18px rgba(217, 160, 80, 0.4);
   }
+
   100% {
     border-color: rgba(217, 160, 80, 0.34);
     background-color: rgba(18, 11, 7, 0.58);
@@ -649,4 +656,33 @@ button:active .wood-icon-tile,
     0 0 20px rgba(217, 160, 80, 0.28),
     inset 0 0 16px rgba(217, 160, 80, 0.16);
   transform: scale(0.99);
+}
+
+/* Bloqueio de zoom com 2 dedos e toque duplo no mobile */
+html,
+body {
+  touch-action: pan-y;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: contain;
+}
+
+button,
+a,
+label,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+#three-stage-container,
+#three-stage-container canvas {
+  touch-action: pan-y;
+}
+
+@media (max-width: 768px) {
+
+  input:not([type="range"]):not([type="checkbox"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }

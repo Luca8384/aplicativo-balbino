@@ -347,8 +347,25 @@ export function downloadQuotePdf(quoteData) {
 }
 
 /**
- * Gera o PDF e compartilha via Web Share API direto no WhatsApp do cliente
- * (com fallback automático para navegadores desktop sem suporte a compartilhamento de arquivo).
+ * Verifica se o dispositivo consegue compartilhar arquivos PDF pela Web Share API (Android/iOS).
+ */
+export function canShareFiles() {
+  try {
+    if (!navigator.share || !navigator.canShare) return false;
+    const probe = new File([new Blob(['%PDF-1.4'], { type: 'application/pdf' })], 'teste.pdf', {
+      type: 'application/pdf'
+    });
+    return navigator.canShare({ files: [probe] });
+  } catch (_) {
+    return false;
+  }
+}
+
+/**
+ * Gera o PDF e envia o ARQUIVO pela Web Share API (folha nativa do Android → WhatsApp),
+ * independentemente do campo WhatsApp do Cliente estar preenchido.
+ * O fallback (baixar + abrir wa.me) só é usado quando o navegador não suporta compartilhar arquivos (ex.: PC).
+ * IMPORTANTE: tudo até navigator.share() roda de forma síncrona dentro do mesmo clique (sem setTimeout).
  */
 export async function shareQuotePdfOnWhatsApp(quoteData) {
   const { doc, fileName, summary } = buildQuotePdfDocument(quoteData);
@@ -363,25 +380,36 @@ export async function shareQuotePdfOnWhatsApp(quoteData) {
     `(Total: *${formatBRL(summary.grandTotal)}*).\n` +
     `Qualquer dúvida fico à disposição!`;
 
-  // 1. Prioriza Web Share API nativa com envio de arquivo PDF (Android / iOS)
-  if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+  let supportsFileShare = false;
+  try {
+    supportsFileShare = Boolean(
+      navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })
+    );
+  } catch (_) {
+    supportsFileShare = false;
+  }
+
+  // 1. Dispositivo suporta envio de arquivo: SEMPRE usa a folha nativa (sem download e sem wa.me)
+  if (supportsFileShare) {
     try {
       await navigator.share({
-        title: `Orçamento — ${projectTitle}`,
-        text: messageText,
-        files: [pdfFile]
+        files: [pdfFile],
+        title: 'Orçamento - Marcenaria do Balbino',
+        text: messageText
       });
       return { method: 'web-share', shared: true, fileName };
     } catch (err) {
       if (err && err.name === 'AbortError') {
+        // Usuário fechou a janela de compartilhamento: encerra silenciosamente
         return { method: 'web-share', shared: false, cancelled: true, fileName };
       }
-      console.warn('Web Share API falhou, acionando fallback:', err);
+      console.warn('Falha no compartilhamento nativo do PDF:', err);
+      return { method: 'web-share', shared: false, failed: true, fileName, error: err };
     }
   }
 
-  // 2. Fallback para Desktop / WebViews sem Web Share de arquivos:
-  // Baixa o PDF automaticamente e abre a conversa do cliente no WhatsApp
+  // 2. Fallback SOMENTE para navegadores sem suporte a compartilhar arquivos (ex.: PC desktop):
+  // baixa o PDF e abre a conversa do WhatsApp para anexar manualmente
   doc.save(fileName);
 
   const waPhone = extractWhatsAppNumber(quoteData.clientPhone);

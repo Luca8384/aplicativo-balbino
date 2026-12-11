@@ -380,36 +380,55 @@ export async function shareQuotePdfOnWhatsApp(quoteData) {
     `(Total: *${formatBRL(summary.grandTotal)}*).\n` +
     `Qualquer dúvida fico à disposição!`;
 
-  let supportsFileShare = false;
-  try {
-    supportsFileShare = Boolean(
-      navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })
-    );
-  } catch (_) {
-    supportsFileShare = false;
-  }
+  const payloadWithText = { files: [pdfFile], text: messageText };
+  const payloadFileOnly = { files: [pdfFile] };
 
-  // 1. Dispositivo suporta envio de arquivo: SEMPRE usa a folha nativa (sem download e sem wa.me)
-  if (supportsFileShare) {
+  if (navigator.share) {
+    // 1. Tenta PDF + mensagem juntos (sem "title", que falha no Android/WhatsApp)
+    let canShareWithText = false;
     try {
-      await navigator.share({
-        files: [pdfFile],
-        title: 'Orçamento - Marcenaria do Balbino',
-        text: messageText
-      });
-      return { method: 'web-share', shared: true, fileName };
-    } catch (err) {
-      if (err && err.name === 'AbortError') {
-        // Usuário fechou a janela de compartilhamento: encerra silenciosamente
-        return { method: 'web-share', shared: false, cancelled: true, fileName };
+      canShareWithText = !navigator.canShare || navigator.canShare(payloadWithText);
+    } catch (_) {
+      canShareWithText = false;
+    }
+
+    if (canShareWithText) {
+      try {
+        await navigator.share(payloadWithText);
+        return { method: 'web-share', shared: true, fileName };
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return { method: 'web-share', shared: false, cancelled: true, fileName };
+        }
+        console.warn('Falha ao compartilhar PDF + texto:', err);
       }
-      console.warn('Falha no compartilhamento nativo do PDF:', err);
-      return { method: 'web-share', shared: false, failed: true, fileName, error: err };
+    }
+
+    // 2. Se o aparelho rejeitou arquivo + texto juntos, envia o PDF e copia a mensagem
+    let canShareFileOnly = false;
+    try {
+      canShareFileOnly = !navigator.canShare || navigator.canShare(payloadFileOnly);
+    } catch (_) {
+      canShareFileOnly = false;
+    }
+
+    if (canShareFileOnly) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(messageText).catch(() => { });
+        }
+        await navigator.share(payloadFileOnly);
+        return { method: 'web-share', shared: true, fileName };
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return { method: 'web-share', shared: false, cancelled: true, fileName };
+        }
+        console.warn('Falha ao compartilhar apenas o PDF:', err);
+      }
     }
   }
 
-  // 2. Fallback SOMENTE para navegadores sem suporte a compartilhar arquivos (ex.: PC desktop):
-  // baixa o PDF e abre a conversa do WhatsApp para anexar manualmente
+  // 3. Fallback: baixa o PDF e abre o WhatsApp com a mensagem pronta para anexar
   doc.save(fileName);
 
   const waPhone = extractWhatsAppNumber(quoteData.clientPhone);
